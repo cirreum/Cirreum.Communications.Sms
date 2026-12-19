@@ -9,7 +9,10 @@ public class SmsOptions {
 	/// The time when the message should be sent. Must be in the future and within provider limits.
 	/// If null, the message is sent immediately.
 	/// </summary>
-	public DateTime? ScheduledSendTime { get; set; }
+	/// <remarks>
+	/// A <see cref="DateTime"/> can be assigned. One whose kind is not UTC is taken as local time.
+	/// </remarks>
+	public DateTimeOffset? ScheduledSendTime { get; set; }
 
 	/// <summary>
 	/// URLs of media files to include with the message (images, videos, documents, etc.).
@@ -24,7 +27,7 @@ public class SmsOptions {
 	public Uri? StatusCallbackUrl { get; set; }
 
 	/// <summary>
-	/// Maximum time in seconds the message should remain in the provider's queue for delivery.
+	/// Maximum time the message should remain in the provider's queue for delivery.
 	/// If the message cannot be delivered within this period, it will be marked as failed.
 	/// Useful for time-sensitive messages like 2FA codes.
 	/// </summary>

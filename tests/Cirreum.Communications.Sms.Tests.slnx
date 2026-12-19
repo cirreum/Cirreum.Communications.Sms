@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <File Path="../src/Directory.Build.props" />
+    <Project Path="../src/Cirreum.Communications.Sms/Cirreum.Communications.Sms.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="Directory.Build.props" />
+    <Project Path="Cirreum.Communications.Sms.Tests/Cirreum.Communications.Sms.Tests.csproj" />
+  </Folder>
+</Solution>

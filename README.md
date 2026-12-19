@@ -92,7 +92,7 @@ public class SmsOptions
     /// <summary>
     /// Schedule message for future delivery. Must be at least 5 minutes in the future.
     /// </summary>
-    public DateTime? ScheduledSendTime { get; set; }
+    public DateTimeOffset? ScheduledSendTime { get; set; }
 
     /// <summary>
     /// URLs of media files to include (creates MMS). Supports images, videos, documents.
@@ -119,12 +119,8 @@ This package contains only abstractions and models. To send SMS messages, you'll
 
 ### Dependency Injection
 
-Register your chosen SMS provider in your application startup:
-
-```csharp
-// Example with Twilio provider
-builder.Services.AddTwilioSms(configuration);
-```
+Register your chosen SMS provider in your application startup, as that provider's README describes. Then take
+`ISmsService` as a constructor parameter.
 
 ### Basic Usage
 
@@ -182,7 +178,7 @@ Send messages at a specific future time:
 ```csharp
 var options = new SmsOptions
 {
-    ScheduledSendTime = DateTime.UtcNow.AddHours(2),
+    ScheduledSendTime = DateTimeOffset.UtcNow.AddHours(2),
     StatusCallbackUrl = new Uri("https://myapp.com/webhooks/sms-status")
 };
 
@@ -252,7 +248,7 @@ var options = new SmsOptions
 
 ### Validation Mode
 
-Test phone number parsing and validation without sending messages:
+Test phone number parsing and validation without sending messages. The provider is not contacted:
 
 ```csharp
 var response = await _smsService.SendBulkAsync(
@@ -310,15 +306,8 @@ When using `StatusCallbackUrl`, your webhook endpoint should:
 - Process delivery failures with error codes and messages
 
 Example webhook payload:
-```json
-{
-  "MessageSid": "SM1234567890abcdef",
-  "MessageStatus": "delivered",
-  "To": "+1234567890",
-  "From": "+0987654321",
-  "ErrorCode": null,
-  "ErrorMessage": null
-}
+```text
+MessageSid=SM1234567890abcdef&MessageStatus=delivered&To=%2B1234567890&From=%2B0987654321
 ```
 
 ## Contributing

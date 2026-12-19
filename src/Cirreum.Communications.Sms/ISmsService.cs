@@ -17,8 +17,12 @@ public interface ISmsService {
 	/// A <see cref="MessageResult"/> containing the delivery status, message ID (if successful), 
 	/// and error details (if failed).
 	/// </returns>
-	/// <exception cref="ArgumentException">Thrown when phone numbers are in invalid format.</exception>
-	/// <exception cref="InvalidOperationException">Thrown when the SMS service is not properly configured.</exception>
+	/// <exception cref="ArgumentException">Thrown when a phone number or the message is blank.</exception>
+	/// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+	/// <remarks>
+	/// A message that the provider refuses, for example because a phone number is invalid, is returned as an
+	/// unsuccessful <see cref="MessageResult"/> and not thrown.
+	/// </remarks>
 	Task<MessageResult> SendFromAsync(
 		string from,
 		string to,
@@ -40,8 +44,12 @@ public interface ISmsService {
 	/// A <see cref="MessageResult"/> containing the delivery status, message ID (if successful), 
 	/// and error details (if failed).
 	/// </returns>
-	/// <exception cref="ArgumentException">Thrown when the phone number is in invalid format or serviceId is invalid.</exception>
-	/// <exception cref="InvalidOperationException">Thrown when the SMS service is not properly configured.</exception>
+	/// <exception cref="ArgumentException">Thrown when the phone number, <paramref name="serviceId"/> or the message is blank.</exception>
+	/// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+	/// <remarks>
+	/// A message that the provider refuses, for example because the phone number is invalid, is returned as an
+	/// unsuccessful <see cref="MessageResult"/> and not thrown.
+	/// </remarks>
 	Task<MessageResult> SendViaServiceAsync(
 		string serviceId,
 		string to,
@@ -72,7 +80,7 @@ public interface ISmsService {
 	/// </param>
 	/// <param name="validateOnly">
 	/// When true, performs phone number validation and parsing without actually sending messages.
-	/// Useful for testing phone number formats and configuration without incurring SMS costs.
+	/// Useful for testing phone number formats without incurring SMS costs.
 	/// Default is false.
 	/// </param>
 	/// <param name="options">Optional settings for message delivery, media attachments, scheduling, etc. Applied to all messages in the batch.</param>
@@ -82,21 +90,22 @@ public interface ISmsService {
 	/// and individual <see cref="MessageResult"/> details for each phone number attempted.
 	/// </returns>
 	/// <exception cref="ArgumentException">Thrown when message is empty or no phone numbers are provided.</exception>
-	/// <exception cref="InvalidOperationException">Thrown when the SMS service is not properly configured or both from and serviceId are provided.</exception>
+	/// <exception cref="InvalidOperationException">Thrown when a message is to be sent and no sender is provided or configured.</exception>
+	/// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
 	/// <remarks>
 	/// <para>
-	/// Either <paramref name="from"/> or <paramref name="serviceId"/> must be provided, but not both.
-	/// If both are provided, <paramref name="serviceId"/> takes precedence and <paramref name="from"/> is ignored.
+	/// Provide <paramref name="from"/> or <paramref name="serviceId"/> to choose the sender. If both are provided,
+	/// <paramref name="serviceId"/> is used. The provider's configured sender is used only when neither is provided,
+	/// and a configured messaging service then takes precedence over a configured phone number.
 	/// </para>
 	/// <para>
 	/// Phone numbers can be provided in various formats (national, international) and will be normalized
 	/// according to the specified <paramref name="countryCode"/>. Invalid numbers will be reported
-	/// in the failed results but won't prevent processing of valid numbers.
+	/// in the failed results but won't prevent processing of valid numbers. The order of the results is not guaranteed.
 	/// </para>
 	/// <para>
-	/// When <paramref name="validateOnly"/> is true, no actual SMS messages are sent, but all
-	/// validation, parsing, and provider connectivity checks are performed. This is useful for
-	/// testing configurations and phone number formats without incurring costs.
+	/// When <paramref name="validateOnly"/> is true, phone numbers are parsed and validated and nothing is sent.
+	/// The provider is not contacted, so its credentials and sender are not checked.
 	/// </para>
 	/// <para>
 	/// When <paramref name="options"/> is provided, the same options (scheduling, media, etc.) 
